@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  kids-daily-helper:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kids-daily-helper
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist database
+      - ./data:/app/data
+      # Persist logs
+      - ./logs:/app/logs
+    environment:
+      # Database configuration
+      - DATABASE_URL=sqlite:///./data/kids_daily_helper.db
+      # Logging configuration
+      - LOG_LEVEL=INFO
+      - LOG_FILE=/app/logs/app.log
+      # Application configuration
+      - DEBUG=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

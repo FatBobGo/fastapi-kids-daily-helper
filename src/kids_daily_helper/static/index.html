@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Daily Helper 🌟</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">
+                <span class="emoji">🌟</span>
+                Kids Daily Helper
+                <span class="emoji">🌟</span>
+            </h1>
+            <p class="subtitle">Track your awesome daily activities!</p>
+        </header>
+
+        <!-- Streak Display -->
+        <div class="streak-card" id="streakCard">
+            <div class="streak-icon">🔥</div>
+            <div class="streak-content">
+                <div class="streak-number" id="streakNumber">0</div>
+                <div class="streak-label">Day Streak</div>
+                <div class="streak-message" id="streakMessage">Start your streak today!</div>
+            </div>
+        </div>
+
+        <!-- Activities Section -->
+        <section class="activities-section">
+            <h2 class="section-title">Today's Activities</h2>
+            <div class="activities-grid" id="activitiesGrid">
+                <!-- Activities will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Statistics Section -->
+        <section class="statistics-section">
+            <h2 class="section-title">Your Progress</h2>
+            
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="weekly">Weekly</button>
+                <button class="tab-button" data-tab="monthly">Monthly</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <div class="tab-pane active" id="weeklyTab">
+                    <canvas id="weeklyChart"></canvas>
+                </div>
+                <div class="tab-pane" id="monthlyTab">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Activity Breakdown -->
+            <div class="breakdown-section">
+                <h3 class="breakdown-title">Activity Breakdown</h3>
+                <canvas id="activityChart"></canvas>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Keep up the great work! 🎉</p>
+        </footer>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <span class="toast-message" id="toastMessage">Activity completed!</span>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
