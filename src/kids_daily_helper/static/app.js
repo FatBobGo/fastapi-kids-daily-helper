@@ -360,13 +360,11 @@ function renderActivityChart(data) {
                 datalabels: {
                     color: '#ffffff',
                     font: {
-                        size: 16,
+                        size: 18,
                         weight: 'bold'
                     },
                     formatter: function (value, context) {
-                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                        const percentage = ((value / total) * 100).toFixed(1);
-                        return `${percentage}%`;
+                        return value; // Just show the count
                     },
                     textAlign: 'center',
                     anchor: 'center',
