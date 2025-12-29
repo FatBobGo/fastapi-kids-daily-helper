@@ -37,7 +37,7 @@ async function loadActivities() {
     try {
         const response = await fetch(`${API_BASE}/activities`);
         if (!response.ok) throw new Error('Failed to load activities');
-        
+
         activities = await response.json();
         renderActivities();
     } catch (error) {
@@ -51,7 +51,7 @@ async function loadTodayLogs() {
     try {
         const response = await fetch(`${API_BASE}/logs/today`);
         if (!response.ok) throw new Error('Failed to load logs');
-        
+
         todayLogs = await response.json();
         updateActivityStates();
     } catch (error) {
@@ -64,7 +64,7 @@ async function loadStreak() {
     try {
         const response = await fetch(`${API_BASE}/statistics/streak`);
         if (!response.ok) throw new Error('Failed to load streak');
-        
+
         const data = await response.json();
         updateStreakDisplay(data.current_streak, data.message);
     } catch (error) {
@@ -76,7 +76,7 @@ async function loadStreak() {
 function renderActivities() {
     const grid = document.getElementById('activitiesGrid');
     grid.innerHTML = '';
-    
+
     activities.forEach(activity => {
         const card = createActivityCard(activity);
         grid.appendChild(card);
@@ -88,35 +88,35 @@ function createActivityCard(activity) {
     const card = document.createElement('div');
     card.className = 'activity-card';
     card.dataset.activityId = activity.id;
-    
+
     const icon = document.createElement('span');
     icon.className = 'activity-icon';
     icon.textContent = activity.icon;
-    
+
     const name = document.createElement('div');
     name.className = 'activity-name';
     name.textContent = activity.name;
-    
+
     const description = document.createElement('div');
     description.className = 'activity-description';
     description.textContent = activity.description || '';
-    
+
     card.appendChild(icon);
     card.appendChild(name);
     if (activity.description) {
         card.appendChild(description);
     }
-    
+
     // Add click handler
     card.addEventListener('click', () => handleActivityClick(activity));
-    
+
     return card;
 }
 
 // Update activity card states based on today's logs
 function updateActivityStates() {
     const completedActivityIds = new Set(todayLogs.map(log => log.activity_id));
-    
+
     document.querySelectorAll('.activity-card').forEach(card => {
         const activityId = parseInt(card.dataset.activityId);
         if (completedActivityIds.has(activityId)) {
@@ -130,15 +130,15 @@ function updateActivityStates() {
 // Handle activity card click
 async function handleActivityClick(activity) {
     const card = document.querySelector(`[data-activity-id="${activity.id}"]`);
-    
+
     // Check if already completed today
     const alreadyCompleted = todayLogs.some(log => log.activity_id === activity.id);
-    
+
     if (alreadyCompleted) {
         showToast(`${activity.name} already completed today! 🎉`, 'info');
         return;
     }
-    
+
     try {
         const response = await fetch(`${API_BASE}/logs`, {
             method: 'POST',
@@ -149,20 +149,20 @@ async function handleActivityClick(activity) {
                 activity_id: activity.id
             })
         });
-        
+
         if (!response.ok) throw new Error('Failed to log activity');
-        
+
         const log = await response.json();
         todayLogs.push(log);
-        
+
         // Update UI
         card.classList.add('completed');
         showToast(`Great job! ${activity.name} completed! 🎉`);
-        
+
         // Reload streak and statistics
         await loadStreak();
         await loadStatistics(currentTab);
-        
+
     } catch (error) {
         console.error('Error logging activity:', error);
         showToast('Failed to log activity', 'error');
@@ -178,7 +178,7 @@ function updateStreakDisplay(streak, message) {
 // Switch tabs
 async function switchTab(tab) {
     currentTab = tab;
-    
+
     // Update tab buttons
     document.querySelectorAll('.tab-button').forEach(button => {
         if (button.dataset.tab === tab) {
@@ -187,7 +187,7 @@ async function switchTab(tab) {
             button.classList.remove('active');
         }
     });
-    
+
     // Update tab panes
     document.querySelectorAll('.tab-pane').forEach(pane => {
         if (pane.id === `${tab}Tab`) {
@@ -196,7 +196,7 @@ async function switchTab(tab) {
             pane.classList.remove('active');
         }
     });
-    
+
     // Load statistics for the tab
     await loadStatistics(tab);
 }
@@ -206,7 +206,7 @@ async function loadStatistics(period) {
     try {
         const response = await fetch(`${API_BASE}/statistics/${period}`);
         if (!response.ok) throw new Error('Failed to load statistics');
-        
+
         const data = await response.json();
         renderStatistics(period, data);
     } catch (error) {
@@ -218,7 +218,7 @@ async function loadStatistics(period) {
 function renderStatistics(period, data) {
     // Render daily counts chart
     renderDailyChart(period, data);
-    
+
     // Render activity breakdown chart
     renderActivityChart(data);
 }
@@ -228,22 +228,22 @@ function renderDailyChart(period, data) {
     const canvasId = `${period}Chart`;
     const canvas = document.getElementById(canvasId);
     const ctx = canvas.getContext('2d');
-    
+
     // Destroy existing chart
     if (charts[period]) {
         charts[period].destroy();
     }
-    
+
     // Prepare data
     const dates = Object.keys(data.daily_counts).sort();
     const counts = dates.map(date => data.daily_counts[date]);
-    
+
     // Format labels
     const labels = dates.map(date => {
         const d = new Date(date);
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     });
-    
+
     // Create chart
     charts[period] = new Chart(ctx, {
         type: 'bar',
@@ -313,16 +313,16 @@ function renderDailyChart(period, data) {
 function renderActivityChart(data) {
     const canvas = document.getElementById('activityChart');
     const ctx = canvas.getContext('2d');
-    
+
     // Destroy existing chart
     if (charts.activity) {
         charts.activity.destroy();
     }
-    
+
     // Prepare data
     const activityNames = Object.keys(data.activity_counts);
     const activityCounts = Object.values(data.activity_counts);
-    
+
     if (activityNames.length === 0) {
         // No data to display
         ctx.font = '16px Inter';
@@ -331,7 +331,7 @@ function renderActivityChart(data) {
         ctx.fillText('No activities completed yet', canvas.width / 2, canvas.height / 2);
         return;
     }
-    
+
     // Create chart
     charts.activity = new Chart(ctx, {
         type: 'doughnut',
@@ -357,6 +357,28 @@ function renderActivityChart(data) {
             responsive: true,
             maintainAspectRatio: true,
             plugins: {
+                datalabels: {
+                    color: '#ffffff',
+                    font: {
+                        size: 16,
+                        weight: 'bold'
+                    },
+                    formatter: function (value, context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = ((value / total) * 100).toFixed(1);
+                        return `${percentage}%`;
+                    },
+                    textAlign: 'center',
+                    anchor: 'center',
+                    align: 'center',
+                    offset: 0,
+                    // Only show label if percentage is significant enough
+                    display: function (context) {
+                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                        const percentage = (context.dataset.data[context.dataIndex] / total) * 100;
+                        return percentage > 8; // Only show if > 8%
+                    }
+                },
                 legend: {
                     position: 'bottom',
                     labels: {
@@ -366,7 +388,23 @@ function renderActivityChart(data) {
                             weight: '500'
                         },
                         usePointStyle: true,
-                        pointStyle: 'circle'
+                        pointStyle: 'circle',
+                        generateLabels: function (chart) {
+                            const data = chart.data;
+                            const total = data.datasets[0].data.reduce((a, b) => a + b, 0);
+
+                            return data.labels.map((label, i) => {
+                                const value = data.datasets[0].data[i];
+                                const percentage = ((value / total) * 100).toFixed(1);
+
+                                return {
+                                    text: `${label}: ${value} (${percentage}%)`,
+                                    fillStyle: data.datasets[0].backgroundColor[i],
+                                    hidden: false,
+                                    index: i
+                                };
+                            });
+                        }
                     }
                 },
                 tooltip: {
@@ -381,7 +419,7 @@ function renderActivityChart(data) {
                         size: 13
                     },
                     callbacks: {
-                        label: function(context) {
+                        label: function (context) {
                             const label = context.label || '';
                             const value = context.parsed || 0;
                             const total = context.dataset.data.reduce((a, b) => a + b, 0);
@@ -391,7 +429,8 @@ function renderActivityChart(data) {
                     }
                 }
             }
-        }
+        },
+        plugins: [ChartDataLabels]
     });
 }
 
@@ -407,10 +446,10 @@ function createGradient(ctx, canvas) {
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     const toastMessage = document.getElementById('toastMessage');
-    
+
     toastMessage.textContent = message;
     toast.classList.add('show');
-    
+
     setTimeout(() => {
         toast.classList.remove('show');
     }, 3000);
