@@ -39,4 +39,4 @@ logs/
 htmlcov/
 .pytest_cache/
 
-db/
+data/

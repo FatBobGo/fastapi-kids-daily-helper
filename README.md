@@ -212,7 +212,7 @@ Configuration can be customized via environment variables:
 
 ```bash
 # Database
-DATABASE_URL=sqlite:///./db/kids_daily_helper.db
+DATABASE_URL=sqlite:///./data/kids_daily_helper.sqlite
 
 # Logging
 LOG_LEVEL=INFO

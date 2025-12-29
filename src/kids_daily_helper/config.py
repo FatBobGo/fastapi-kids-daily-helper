@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     debug: bool = False
     
     # Database
-    database_url: str = "sqlite:///./db/kids_daily_helper.sqlite"
+    database_url: str = "sqlite:///./data/kids_daily_helper.sqlite"
     
     # CORS
     cors_origins: list[str] = ["*"]

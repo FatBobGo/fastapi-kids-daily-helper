@@ -15,7 +15,7 @@ services:
       - ./logs:/app/logs
     environment:
       # Database configuration
-      - DATABASE_URL=sqlite:///./data/kids_daily_helper.db
+      - DATABASE_URL=sqlite:///app/data/kids_daily_helper.sqlite
       # Logging configuration
       - LOG_LEVEL=INFO
       - LOG_FILE=/app/logs/app.log
