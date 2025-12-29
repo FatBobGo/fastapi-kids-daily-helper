@@ -121,7 +121,7 @@ def main():
     """Main entry point for running the application."""
     import uvicorn
 
-    logger.info(f"Starting server on http://0.0.0.0:8000")
+    logger.info("Starting server on http://0.0.0.0:8000")
     uvicorn.run(
         "kids_daily_helper.main:app",
         host="0.0.0.0",
